@@ -2,9 +2,11 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
-import logger from "./configs/logger.js";
 
+import logger from "./configs/logger.js";
 import { env } from "./configs/env.js";
+import errorHandler from "./middleware/error.js";
+import authRouter from "./routes/auth.route.js";
 
 const app = express();
 
@@ -15,7 +17,7 @@ app.use(
     logger,
     customLogLevel(_req, res, err) {
       if (err || res.statusCode >= 500) return "error";
-      if (err || res.statusCode >= 400) return "warn";
+      if (res.statusCode >= 400) return "warn";
       return "info";
     },
   }),
@@ -52,5 +54,9 @@ app.get("/health", (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use("/auth", authRouter);
+
+app.use(errorHandler);
 
 export default app;
