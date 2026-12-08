@@ -27,4 +27,15 @@ export const registerSchema = z.object({
     .regex(/[^a-zA-Z0-9]/, "Password must contain at least one symbol"),
 });
 
+export const loginSchema = z.object({
+  identifier: z
+    .string()
+    .trim()
+    .min(1, "Username or email is required")
+    .max(255, "Username or email cannot exceed 255 characters"),
+
+  password: z.string().min(1, "Password is required"),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;

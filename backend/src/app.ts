@@ -7,6 +7,7 @@ import logger from "./configs/logger.js";
 import { env } from "./configs/env.js";
 import errorHandler from "./middleware/error.js";
 import authRouter from "./routes/auth.route.js";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use(
     limit: "1mb",
   }),
 );
+app.use(cookieParser());
 
 app.use(
   express.urlencoded({

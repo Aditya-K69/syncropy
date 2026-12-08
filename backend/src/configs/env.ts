@@ -24,6 +24,12 @@ const envSchema = z.object({
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
 
+  JWT_SECRET: z.string().min(32),
+
+  ACCESS_TOKEN_EXPIRES_IN: z.string().default("15m"),
+
+  REFRESH_TOKEN_EXPIRES_IN_DAYS: z.coerce.number().int().positive().default(7),
+
   // PostgreSQL
   POSTGRES_HOST: z.string().min(1).default("localhost"),
   POSTGRES_PORT: z.coerce.number().int().min(1).max(65535).default(5432),
