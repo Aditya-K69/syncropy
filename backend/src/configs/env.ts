@@ -30,6 +30,11 @@ const envSchema = z.object({
 
   REFRESH_TOKEN_EXPIRES_IN_DAYS: z.coerce.number().int().positive().default(7),
 
+  MUSIC_LIBRARY_PATH: z
+    .string()
+    .trim()
+    .min(1, "MUSIC_LIBRARY_PATH cannot be empty")
+    .transform((value) => resolve(value)),
   // PostgreSQL
   POSTGRES_HOST: z.string().min(1).default("localhost"),
   POSTGRES_PORT: z.coerce.number().int().min(1).max(65535).default(5432),

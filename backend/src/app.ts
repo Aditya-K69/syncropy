@@ -7,6 +7,7 @@ import logger from "./configs/logger.js";
 import { env } from "./configs/env.js";
 import errorHandler from "./middleware/error.js";
 import authRouter from "./routes/auth.route.js";
+import libraryRouter from "./routes/library.route.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -58,7 +59,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/auth", authRouter);
-
+app.use("/library", libraryRouter);
 app.use(errorHandler);
 
 export default app;
