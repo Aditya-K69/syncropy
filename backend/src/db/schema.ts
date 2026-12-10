@@ -11,9 +11,12 @@ import {
   primaryKey,
   unique,
   check,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import { sql } from "drizzle-orm";
+
+export const userRole = pgEnum("user_role", ["admin", "user"]);
 
 export const users = pgTable("users", {
   id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
@@ -23,6 +26,8 @@ export const users = pgTable("users", {
   email: varchar("email", { length: 255 }).notNull().unique(),
 
   password: varchar("password", { length: 255 }).notNull(),
+
+  role: userRole("role").default("user").notNull(),
 
   createdAt: timestamp("created_at", {
     withTimezone: true,
@@ -148,6 +153,8 @@ export const playlistSongs = pgTable(
     index("playlist_songs_song_id_idx").on(table.songId),
   ],
 );
+
+export type UserRole = (typeof userRole.enumValues)[number];
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;

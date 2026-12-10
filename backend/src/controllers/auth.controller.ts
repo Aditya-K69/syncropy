@@ -1,15 +1,26 @@
 import type { Request, Response, NextFunction } from "express";
+
 import argon2 from "argon2";
+
 import { SignJWT } from "jose";
+
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+
 import { eq, or, isNull, sql, and } from "drizzle-orm";
+
 import { db } from "../configs/database.js";
+
 import { env } from "../configs/env.js";
+
 import { users, refreshTokens } from "../db/schema.js";
+import type { UserRole } from "../db/schema.js";
+
 import { registerSchema, loginSchema } from "../zod-validations/auth.schema.js";
 
 const COOKIE_NAME = "refreshToken";
+
 const ACCESS_TOKEN_EXPIRY = env.ACCESS_TOKEN_EXPIRES_IN;
+
 const REFRESH_TOKEN_EXPIRY_DAYS = env.REFRESH_TOKEN_EXPIRES_IN_DAYS;
 
 const JWT_SECRET = new TextEncoder().encode(env.JWT_SECRET);
@@ -25,9 +36,13 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-async function generateAccessToken(userId: number): Promise<string> {
+async function generateAccessToken(
+  userId: number,
+  role: UserRole,
+): Promise<string> {
   return new SignJWT({
     jti: randomUUID(),
+    role,
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(String(userId))
@@ -87,7 +102,7 @@ export async function login(
       return;
     }
 
-    const accessToken = await generateAccessToken(user.id);
+    const accessToken = await generateAccessToken(user.id, user.role);
 
     const refreshToken = randomBytes(32).toString("base64url");
     const tokenHash = hashToken(refreshToken);
@@ -116,6 +131,7 @@ export async function login(
           id: user.id,
           username: user.username,
           email: user.email,
+          role: user.role,
         },
       },
     });
@@ -193,6 +209,7 @@ export async function register(
         id: users.id,
         username: users.username,
         email: users.email,
+        role: users.role,
         createdAt: users.createdAt,
       });
 
@@ -217,6 +234,7 @@ export async function getAllUsers(
         id: users.id,
         username: users.username,
         email: users.email,
+        role: users.role,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
       })
@@ -262,6 +280,7 @@ export async function getProfile(
         id: users.id,
         username: users.username,
         email: users.email,
+        role: users.role,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
       })
@@ -322,6 +341,19 @@ export async function refresh(
         return null;
       }
 
+      // Fetch the user's current role.
+      const [user] = await tx
+        .select({
+          role: users.role,
+        })
+        .from(users)
+        .where(eq(users.id, storedToken.userId))
+        .limit(1);
+
+      if (!user) {
+        return null;
+      }
+
       // Generate replacement refresh token.
       const newRefreshToken = randomBytes(32).toString("base64url");
       const newTokenHash = hashToken(newRefreshToken);
@@ -350,8 +382,11 @@ export async function refresh(
         expiresAt: newExpiresAt,
       });
 
-      // Generate a new access token.
-      const accessToken = await generateAccessToken(storedToken.userId);
+      // Generate a new access token with the current role.
+      const accessToken = await generateAccessToken(
+        storedToken.userId,
+        user.role,
+      );
 
       return {
         accessToken,

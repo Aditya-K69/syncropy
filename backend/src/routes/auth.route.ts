@@ -10,17 +10,27 @@ import {
   refresh,
 } from "../controllers/auth.controller.js";
 
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, authorizeRole } from "../middleware/auth.js";
 
 const authRouter = Router();
 
+// Public routes
 authRouter.post("/register", register);
 authRouter.post("/login", login);
-authRouter.post("/logout", logout);
 authRouter.post("/refresh", refresh);
+
+// Authenticated routes
+authRouter.post("/logout", logout);
 authRouter.get("/profile", authenticate, getProfile);
 
-authRouter.get("/users", getAllUsers);
-authRouter.delete("/users", deleteAllUsers);
+// Admin-only routes
+authRouter.get("/users", authenticate, authorizeRole("admin"), getAllUsers);
+
+authRouter.delete(
+  "/users",
+  authenticate,
+  authorizeRole("admin"),
+  deleteAllUsers,
+);
 
 export default authRouter;
