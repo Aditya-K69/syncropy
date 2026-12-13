@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 const features = [
   {
     number: "01",
@@ -30,24 +31,37 @@ export default function Home() {
         </Link>
 
         <div className="hidden items-center gap-8 text-sm text-text/60 sm:flex">
-          <a href="#features" className="transition hover:text-text">
+          <Link href="#features" className="transition hover:text-text">
             Features
-          </a>
-          <a href="#about" className="transition hover:text-text">
+          </Link>
+          <Link href="#about" className="transition hover:text-text">
             About
-          </a>
+          </Link>
         </div>
 
-        <a
-          href="#features"
-          className="rounded-full border border-text/15 px-5 py-2 text-sm transition hover:bg-primary hover:text-white"
-        >
-          Explore
-        </a>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/login"
+            className="text-sm text-text/70 transition hover:text-text"
+          >
+            Log in
+          </Link>
+
+          <Link
+            href="/signup"
+            className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-text transition hover:opacity-85"
+          >
+            Get started
+          </Link>
+        </div>
       </nav>
 
       {/* Hero */}
       <section className="mx-auto flex min-h-[75vh] max-w-6xl flex-col items-center justify-center px-6 py-24 text-center">
+        <div className="mb-8 rounded-full border border-text/10 px-4 py-2 text-xs tracking-widest text-text/60">
+          YOUR MUSIC. YOUR SPACE.
+        </div>
+
         <h1 className="text-6xl font-semibold tracking-[-0.065em] sm:text-8xl md:text-9xl">
           Syncropy<span className="text-primary">.</span>
         </h1>
@@ -63,19 +77,19 @@ export default function Home() {
         </p>
 
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <a
-            href="#features"
-            className="rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-85"
+          <Link
+            href="/signup"
+            className="rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-text transition hover:opacity-85"
           >
-            Discover Syncropy
-          </a>
+            Get started
+          </Link>
 
-          <a
-            href="#about"
+          <Link
+            href="/login"
             className="rounded-full border border-text/15 px-7 py-3.5 text-sm font-medium transition hover:bg-text/5"
           >
-            What is Syncropy?
-          </a>
+            Already a user? Log in
+          </Link>
         </div>
 
         <div className="mt-24 flex items-center gap-3 text-xs text-text/40">
@@ -110,7 +124,7 @@ export default function Home() {
           {features.map((feature) => (
             <article
               key={feature.number}
-              className="group rounded-2xl border border-text/10 bg-text/[0.025] p-7 transition duration-300 hover:border-primary/40 hover:bg-primary/[0.04]"
+              className="group rounded-2xl border border-text/10 bg-text/2.5 p-7 transition duration-300 hover:border-primary/40 hover:bg-primary/4"
             >
               <span className="text-sm text-primary">/ {feature.number}</span>
 
@@ -148,15 +162,16 @@ export default function Home() {
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <span className="rounded-full border border-text/10 px-4 py-2 text-xs text-text/60">
-              Shared playback
-            </span>
-            <span className="rounded-full border border-text/10 px-4 py-2 text-xs text-text/60">
-              Private rooms
-            </span>
-            <span className="rounded-full border border-text/10 px-4 py-2 text-xs text-text/60">
-              Listen together
-            </span>
+            {["Shared playback", "Private rooms", "Listen together"].map(
+              (item) => (
+                <span
+                  key={item}
+                  className="rounded-full border border-text/10 px-4 py-2 text-xs text-text/60"
+                >
+                  {item}
+                </span>
+              ),
+            )}
           </div>
         </div>
       </section>
