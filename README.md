@@ -1,1 +1,1 @@
-Added Readme file for both backend and frontend. Update later
+Syncropy is a Music Streaming server that you can host on your own infrastructure, it also provides the capability to simultaneously play the same songs remotely so that you can Jam with your friends.
